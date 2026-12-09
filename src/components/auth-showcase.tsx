@@ -19,10 +19,11 @@ export function AuthShowcase() {
           <span>Hệ thống quản lý dụng cụ xưởng</span>
         </div>
         <Image
-          src="/brand/company-slogan.png"
+          // Bản TRẮNG riêng cho nền xanh: chữ "TỪ" là phần trong suốt trong khối trắng (không dùng filter vì filter làm "TỪ" biến mất).
+          src="/brand/company-slogan-white.png"
           alt="Thương hiệu xi măng đầu tiên từ 1964"
           width={430}
-          height={80}
+          height={65}
           className="company-slogan"
           priority
         />

@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Image src="/brand/company-symbol.png" alt="" width={96} height={125} priority />
           <strong>{APP_NAME}</strong>
           <span>Hệ thống quản lý dụng cụ xưởng</span>
-          <Image src="/brand/company-slogan.png" alt="" width={250} height={46} priority />
+          <Image src="/brand/company-slogan-white.png" alt="" width={250} height={38} priority />
         </div>
         <div className="auth-card">
           <div className="auth-brand">
