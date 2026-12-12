@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import { LogIn } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -20,7 +19,7 @@ export function LoginForm() {
         <span>Ghi nhớ đăng nhập trên thiết bị này <small>(30 ngày; bỏ chọn nếu dùng máy chung)</small></span>
       </label>
       {state.error ? <p className="form-message error" role="alert">{state.error}</p> : null}
-      <Button type="submit" size="lg" disabled={pending}><LogIn size={16} />{pending ? "Đang đăng nhập..." : "Đăng nhập"}</Button>
+      <Button type="submit" size="lg" disabled={pending}>{pending ? "Đang đăng nhập..." : "Đăng nhập"}</Button>
     </form>
   );
 }

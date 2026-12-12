@@ -8,35 +8,30 @@ async function source(relativePath: string) {
 }
 
 /**
- * Logo "Thương hiệu xi măng đầu tiên TỪ 1964": chữ "TỪ" là chữ trắng đặc nằm trong khối xanh. Trên nền xanh (trang đăng nhập)
- * KHÔNG được dùng \`filter: brightness(0) invert(1)\` — filter biến mọi điểm đặc thành trắng nên "TỪ" trắng-trên-khối-trắng biến mất.
- * Bản trắng riêng (\`company-slogan-white.png\`) có "TỪ" là phần TRONG SUỐT trong khối trắng.
+ * Trang đăng nhập: logo XANH trên nền sáng, đúng thứ tự cụm VICEM HÀ TIÊN → kỳ lân → khẩu hiệu.
+ * Khẩu hiệu "TỪ 1964" có chữ "TỪ" trắng đặc trong khối xanh: không đổi màu bằng filter (filter làm "TỪ" biến mất).
  */
-test("bản logo trắng dùng ở trang đăng nhập; không còn filter làm mất chữ 'TỪ'", async () => {
-  const showcase = await source("src/components/auth-showcase.tsx");
-  assert.match(showcase, /src="\/brand\/company-slogan-white\.png"/);
-  assert.match(await source("src/app/(auth)/login/page.tsx"), /\/brand\/company-slogan-white\.png/);
+test("logo đăng nhập đúng thứ tự, giữ màu xanh, không filter", async () => {
+  const frame = await source("src/components/auth-frame.tsx");
+  const order = ["company-logo-header.png", "company-symbol.png", "company-slogan.png"].map((name) => frame.indexOf(`/brand/${name}`));
+  assert.ok(order.every((at) => at >= 0), "đủ ba phần logo");
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "cụm VICEM HÀ TIÊN → kỳ lân → khẩu hiệu");
   const css = await source("src/app/ui-current.css");
-  assert.doesNotMatch(css, /\.company-slogan \{[^}]*filter/, "logo slogan trên nền xanh không dùng filter");
-  assert.doesNotMatch(css, /\.auth-mobile-brand > img:last-child \{[^}]*filter/, "logo slogan bản điện thoại không dùng filter");
+  assert.doesNotMatch(css, /\.lg-(logo|brand|identity|mobile-brand)[^{]*\{[^}]*filter/, "không đổi màu logo");
 });
 
-test("ảnh logo: bản xanh có nền trong suốt; bản trắng chỉ gồm điểm trắng và có chữ 'TỪ' trong suốt giữa khối trắng", async () => {
-  const blue = await sharp(await readFile(new URL("../public/brand/company-slogan.png", import.meta.url))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const white = await sharp(await readFile(new URL("../public/brand/company-slogan-white.png", import.meta.url))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  assert.equal(white.info.width, blue.info.width);
-  assert.equal(white.info.height, blue.info.height);
-  assert.equal(blue.data[3], 0, "bản xanh: góc ảnh trong suốt");
-  let nonWhiteOpaque = 0;
-  for (let i = 0; i < white.data.length; i += 4) {
-    if (white.data[i + 3] > 0 && (white.data[i] !== 255 || white.data[i + 1] !== 255 || white.data[i + 2] !== 255)) nonWhiteOpaque += 1;
+test("bốn trang đăng nhập / đăng ký / đổi mật khẩu / lỗi dùng chung một khung", async () => {
+  for (const file of ["login/page.tsx", "register/page.tsx", "change-password/page.tsx", "error.tsx"]) {
+    assert.match(await source(`src/app/(auth)/${file}`), /<AuthFrame /, file);
   }
-  assert.equal(nonWhiteOpaque, 0, "bản trắng chỉ có điểm trắng (độ trong suốt thay đổi theo nét chữ)");
-  // "TỪ": trong bản xanh có điểm trắng đặc; ở cùng vị trí bản trắng phải trong suốt.
-  let tuHoles = 0;
-  for (let i = 0; i < blue.data.length; i += 4) {
-    const isWhiteInk = blue.data[i] > 245 && blue.data[i + 1] > 245 && blue.data[i + 2] > 245 && blue.data[i + 3] > 245;
-    if (isWhiteInk && white.data[i + 3] < 10) tuHoles += 1;
+});
+
+test("ảnh khẩu hiệu: nền trong suốt, chữ 'TỪ' trắng đặc trong khối xanh", async () => {
+  const { data } = await sharp(await readFile(new URL("../public/brand/company-slogan.png", import.meta.url))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(data[3], 0, "góc ảnh trong suốt");
+  let whiteInk = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245 && data[i + 3] > 245) whiteInk += 1;
   }
-  assert.ok(tuHoles > 300, `chữ "TỪ" phải là phần trong suốt của bản trắng (tìm thấy ${tuHoles} điểm)`);
+  assert.ok(whiteInk > 300, `chữ "TỪ" phải còn trong ảnh (tìm thấy ${whiteInk} điểm trắng)`);
 });
