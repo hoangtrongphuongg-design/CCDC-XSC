@@ -24,7 +24,7 @@ export function RegisterForm({ groups }: { groups: RegistrationGroup[] }) {
         <FormField label="Họ và tên" required><input name="fullName" autoComplete="name" /></FormField>
         <FormField label="Mã nhân viên" required><input name="employeeCode" autoComplete="off" /></FormField>
       </div>
-      <FormField label="Nhóm công tác" required hint="Danh sách được chia theo Bảo trì cơ, Bảo trì điện, Khối quản lý và Nhóm khác.">
+      <FormField label="Nhóm công tác" required>
         <select name="requestedGroupId" defaultValue="">
           <option value="" disabled>Chọn nhóm</option>
           {registrationCategoryOrder.map((category) => {
