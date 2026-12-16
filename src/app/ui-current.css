@@ -2431,7 +2431,11 @@ body {
 .inventory-create-title { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 @media (max-width: 640px) {
   .inventory-create > .btn { flex: 1 1 100%; }
+  .inventory-create-tools { position: relative; flex: 1 1 100%; }
   .inventory-create-tools .inventory-check { white-space: normal; }
+  /* Màn hẹp: bong bóng ghi chú trải theo cả hàng, không tràn mép màn hình */
+  .inventory-create-tools .info-tip { position: static; }
+  .inventory-create-tools .info-tip-bubble { left: 0; right: 0; width: auto; max-width: none; }
 }
 
 /* Ghi chú ⓘ (components/ui/info-tip.tsx) — hiện khi rê chuột hoặc khi focus (bàn phím / chạm) */
