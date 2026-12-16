@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
+import { InfoTip } from "@/components/ui/info-tip";
 import { requireUser } from "@/lib/auth/guards";
 import { loadOperationalGroups } from "@/lib/equipment-data";
 import { canOpenInventory } from "@/lib/inventory";
@@ -44,28 +45,38 @@ export default async function InventoryListPage() {
 
       {manageable.length ? (
         <Card>
-          <CardHeader><CardTitle>Mở đợt kiểm kê mới</CardTitle><ClipboardCheck size={18} /></CardHeader>
+          <CardHeader>
+            <div className="inventory-create-title">
+              <CardTitle>Mở đợt kiểm kê mới</CardTitle>
+              <InfoTip id="inventory-create-tip" label="Cách hệ thống lập danh sách kiểm">
+                Danh sách máy cần kiểm được chụp lúc mở đợt: máy thuộc nhóm và máy nhóm đang mượn giữ. Máy đang cho mượn / đang sửa vẫn có trong danh sách nhưng ghi “nơi khác”.
+                Mỗi nhóm chỉ có một đợt mở tại một thời điểm.
+              </InfoTip>
+            </div>
+            <ClipboardCheck size={18} />
+          </CardHeader>
           <CardContent>
             <form action={createInventoryAction} className="inventory-create">
-              <FormField label="Nhóm quản lý" required>
+              <FormField label="Nhóm quản lý" required className="inventory-create-group">
                 <select name="groupId" required defaultValue={manageable.length === 1 ? manageable[0].id : ""}>
                   {manageable.length > 1 ? <option value="">— Chọn nhóm —</option> : null}
                   {manageable.map((group) => <option key={group.id} value={group.id}>{group.name}{openGroupIds.has(group.id) ? " (đang có đợt mở)" : ""}</option>)}
                 </select>
               </FormField>
-              <FormField label="Ghi chú đợt (tùy chọn)" hint="Ví dụ: Kiểm kê cuối quý 4/2026">
-                <input name="title" maxLength={180} placeholder="Kiểm kê cuối quý…" />
+              <FormField label="Ghi chú đợt (tùy chọn)">
+                <input name="title" maxLength={180} placeholder="Vd: Kiểm kê cuối quý 4/2026" />
               </FormField>
-              <label className="inventory-check">
-                <input type="checkbox" name="includeTools" defaultChecked />
-                <span>Kèm kiểm CCDC theo số lượng <small className="muted">(đếm số thực tế từng CCDC; nhóm cần có CCDC theo số lượng đang hoạt động)</small></span>
-              </label>
+              <div className="inventory-create-tools">
+                <label className="inventory-check">
+                  <input type="checkbox" name="includeTools" defaultChecked />
+                  <span>Kèm kiểm CCDC theo số lượng</span>
+                </label>
+                <InfoTip id="inventory-tools-tip" label="Giải thích: Kèm kiểm CCDC theo số lượng" align="end">
+                  Đếm số thực tế từng CCDC quản lý theo số lượng. Nhóm cần có CCDC theo số lượng đang hoạt động, nếu không hệ thống sẽ báo lỗi.
+                </InfoTip>
+              </div>
               <Button type="submit">Mở đợt kiểm kê</Button>
             </form>
-            <p className="muted inventory-note">
-              Danh sách máy cần kiểm được chụp lúc mở đợt: máy thuộc nhóm và máy nhóm đang mượn giữ. Máy đang cho mượn / đang sửa vẫn có trong danh sách nhưng ghi “nơi khác”.
-              Mỗi nhóm chỉ có một đợt mở tại một thời điểm.
-            </p>
           </CardContent>
         </Card>
       ) : null}
