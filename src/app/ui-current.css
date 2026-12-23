@@ -3130,3 +3130,20 @@ body {
   .lg-page .auth-form input:not([type="checkbox"]), .lg-page .auth-form select { min-height: 44px; font-size: 16px; }
   .lg-page .password-toggle { width: 44px; height: 44px; right: 0; }
 }
+
+/* Nút về trang cổng nmbp.company: máy tính ở thanh trên, điện thoại ở đầu nội dung (thanh trên bị ẩn). */
+.portal-home { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.portal-home:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.topbar .portal-home span { display: inline; margin: 0; color: inherit; font-size: inherit; }
+.portal-home.portal-home-mobile { display: none; }
+@media (max-width: 760px) {
+  .portal-home.portal-home-mobile { display: inline-flex; min-height: 44px; margin-bottom: 12px; }
+}
+/* Nhường chỗ cho nút Trang chủ: cửa sổ hẹp thì bỏ biểu tượng trang trí, chữ dài cắt bằng dấu ... */
+.topbar-context > div:last-child { min-width: 0; }
+.topbar-context > div:last-child > * { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1280px) {
+  .topbar-context .context-icon { display: none; }
+  .topbar-context > div:last-child > * { max-width: 170px; }
+}
+@media print { .portal-home { display: none !important; } }

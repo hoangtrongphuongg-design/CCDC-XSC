@@ -39,7 +39,7 @@ export function MobileNav({ auth, flash, taskCounts = EMPTY_TASK_COUNTS }: { aut
   const pendingByHref: Record<string, number> = { "/dashboard": totalPending, "/machine-loans": taskCounts.loans };
 
   const navItems = [
-    ["/dashboard", "Trang chủ", Gauge],
+    ["/dashboard", "Tổng quan", Gauge],
     [auth.isReadOnlyViewer ? "/equipment" : "/my-equipment", "CCDC", Boxes],
     ["/machine-loans", "Mượn/Trả", Handshake],
     ["/profile", "Cá nhân", UserRound],

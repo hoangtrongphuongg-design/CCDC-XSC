@@ -4,6 +4,7 @@ import type { AuthContext } from "@/lib/auth/session";
 import { logoutAction } from "@/actions/auth";
 import { getRoleSummary } from "@/lib/auth/roles";
 import { GlobalSearchBox } from "@/components/global-search-box";
+import { PortalHomeLink } from "@/components/portal-home-link";
 import { EMPTY_TASK_COUNTS, formatBadge, totalTaskCount, type TaskSection } from "@/lib/my-tasks";
 
 function initials(name: string) {
@@ -30,6 +31,7 @@ export function Topbar({ auth, taskCounts = EMPTY_TASK_COUNTS }: { auth: AuthCon
   return (
     <header className="topbar" data-slot="topbar">
       <div className="topbar-context">
+        <PortalHomeLink />
         <div className="context-icon"><ShieldCheck size={18} aria-hidden="true" /></div>
         <div>
           <strong>{auth.primaryGroupName || "Toàn xưởng"}</strong>
