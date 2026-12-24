@@ -151,7 +151,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
               </div>,
               <StatusBadge key="role" label={role.label} tone={role.value === "admin" ? "warning" : role.value === "readonly_viewer" ? "neutral" : "success"} />,
               <StatusBadge key="status" label={user.accountStatus} tone={user.accountStatus === "active" ? "success" : user.accountStatus === "pending" ? "warning" : "danger"} />,
-              <Link key="manage" href={`/users?manage=${user.id}`} className="btn btn-secondary btn-sm"><UserCog size={15} /> Quản lý</Link>,
+              <Link key="manage" href={`/users?manage=${user.id}#user-manager`} className="btn btn-secondary btn-sm"><UserCog size={15} /> Quản lý</Link>,
             ];
           })}
           empty={<EmptyState description="Không có tài khoản phù hợp bộ lọc." />}
@@ -159,7 +159,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
       </CardContent>
     </Card>
 
-    {selectedUser && selectedRole ? <Card className="section-gap user-manager-card">
+    {selectedUser && selectedRole ? <Card id="user-manager" className="section-gap user-manager-card">
       <CardHeader>
         <div><CardTitle>Quản lý tài khoản · {selectedUser.fullName}</CardTitle><p className="muted-copy">{selectedUser.username} · Mã NV {selectedUser.employeeCode}</p></div>
         <Link href="/users" className="btn btn-secondary btn-sm"><X size={15} /> Đóng</Link>
