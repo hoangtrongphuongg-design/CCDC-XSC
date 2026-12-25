@@ -16,7 +16,8 @@ const fontSans = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   title: APP_NAME,
   description: "Quản lý máy móc, công cụ dụng cụ Xưởng Sửa chữa",
-  icons: { icon: "/brand/app-icon.png", apple: "/brand/app-icon.png" },
+  appleWebApp: { capable: false, title: "CCDC" },
+  icons: { icon: "/brand/app-icon.png", apple: "/apple-icon.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
