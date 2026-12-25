@@ -99,7 +99,8 @@ export async function createSessionToken(userId: string, sessionVersion: number,
 
 /** Cookie và JWT cùng hạn, tùy loại máy (lib/session-device.ts). Đổi quyền / khóa tài khoản / đổi mật khẩu tăng `sessionVersion` nên vô hiệu mọi phiên cũ. */
 export async function setSessionCookie(userId: string, sessionVersion: number) {
-  const seconds = sessionSecondsFor((await headers()).get("user-agent"));
+  const sent = await headers();
+  const seconds = sessionSecondsFor(sent.get("user-agent"), sent.get("cookie"));
   const token = await createSessionToken(userId, sessionVersion, seconds);
   const store = await cookies();
   const expires = new Date(Date.now() + seconds * 1000);
