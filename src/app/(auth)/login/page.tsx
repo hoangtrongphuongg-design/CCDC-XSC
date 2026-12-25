@@ -1,3 +1,4 @@
+import { Home } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getAuthContext } from "@/lib/auth/session";
 import { AuthFrame } from "@/components/auth-frame";
@@ -20,6 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {params.reason === "user_not_found" || params.reason === "missing_subject" ? <p className="notice warning">Phiên đăng nhập không còn khớp tài khoản (AUTH-C04).</p> : null}
       <LoginForm />
       <p className="lg-note">Phiên đăng nhập được bảo vệ trong 8 giờ.</p>
+      <a href="https://nmbp.company" className="login-home"><Home size={18} aria-hidden="true" />Về trang chủ</a>
     </AuthFrame>
   );
 }
