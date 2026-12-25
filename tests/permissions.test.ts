@@ -6,6 +6,7 @@ import type { AuthContext } from "../src/lib/auth/session";
 function makeAuth(level: "viewer" | "operator" | "manager"): AuthContext {
   return {
     userId: `u-${level}`,
+    sessionMsLeft: 60_000,
     username: `${level}_user`,
     fullName: `User ${level}`,
     employeeCode: `NV-${level}`,

@@ -5,7 +5,7 @@ import type { AuthContext } from "../src/lib/auth/session";
 
 function makeAuth(overrides: Partial<AuthContext> = {}): AuthContext {
   return {
-    userId: "u1", username: "user1", fullName: "User 1", employeeCode: "NV001",
+    userId: "u1", sessionMsLeft: 60_000, username: "user1", fullName: "User 1", employeeCode: "NV001",
     accountStatus: "active", isAdmin: false, isWsManager: false, isWorkshopAdmin: false,
     isReadOnlyViewer: false, mustChangePassword: false, sessionVersion: 1,
     primaryGroupId: "g1", primaryGroupName: "Bảo trì cơ - Nhóm Workshop",

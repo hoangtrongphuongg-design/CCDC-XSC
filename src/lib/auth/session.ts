@@ -1,9 +1,10 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { groups, userGroupPermissions, users } from "@/lib/db/schema";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/constants";
+import { SESSION_COOKIE } from "@/lib/constants";
+import { PHONE_SESSION_SECONDS, sessionSecondsFor } from "@/lib/session-device";
 
 const secretValue = process.env.AUTH_SECRET || (process.env.NODE_ENV === "production" ? "" : "development-only-secret-change-me");
 if (!secretValue) throw new Error("Thiếu AUTH_SECRET trong môi trường production.");
@@ -72,6 +73,8 @@ export type AuthContext = {
   primaryGroupId: string | null;
   primaryGroupName: string | null;
   permissions: GroupPermission[];
+  /** Còn bao nhiêu mili giây thì hết phiên đăng nhập. */
+  sessionMsLeft: number;
 };
 
 export type AuthFailureReason =
@@ -85,20 +88,21 @@ export type AuthResult =
   | { auth: AuthContext; reason: null }
   | { auth: null; reason: AuthFailureReason };
 
-export async function createSessionToken(userId: string, sessionVersion: number) {
+export async function createSessionToken(userId: string, sessionVersion: number, seconds: number) {
   return new SignJWT({ sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
+    .setExpirationTime(`${seconds}s`)
     .sign(secret);
 }
 
-/** Cookie và JWT cùng hết hạn sau 8 giờ. Đổi quyền / khóa tài khoản / đổi mật khẩu tăng `sessionVersion` nên vô hiệu mọi phiên cũ. */
+/** Cookie và JWT cùng hạn, tùy loại máy (lib/session-device.ts). Đổi quyền / khóa tài khoản / đổi mật khẩu tăng `sessionVersion` nên vô hiệu mọi phiên cũ. */
 export async function setSessionCookie(userId: string, sessionVersion: number) {
-  const token = await createSessionToken(userId, sessionVersion);
+  const seconds = sessionSecondsFor((await headers()).get("user-agent"));
+  const token = await createSessionToken(userId, sessionVersion, seconds);
   const store = await cookies();
-  const expires = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+  const expires = new Date(Date.now() + seconds * 1000);
 
   // V2 dùng tên cookie mới để loại trừ cookie cũ/stale từ các bản trước.
   // Lax vẫn bảo vệ tốt cho ứng dụng nội bộ và ổn định hơn Strict với điều hướng/refresh.
@@ -107,7 +111,7 @@ export async function setSessionCookie(userId: string, sessionVersion: number) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: seconds,
     expires,
     priority: "high",
   });
@@ -132,7 +136,7 @@ export async function getAuthResult(): Promise<AuthResult> {
 
   let payload: JWTPayload;
   try {
-    ({ payload } = await jwtVerify(token, secret, { maxTokenAge: SESSION_TTL_SECONDS }));
+    ({ payload } = await jwtVerify(token, secret, { maxTokenAge: PHONE_SESSION_SECONDS }));
   } catch (error) {
     console.warn("[auth] JWT verification failed", {
       name: error instanceof Error ? error.name : "UnknownError",
@@ -186,7 +190,7 @@ export async function getAuthResult(): Promise<AuthResult> {
     .innerJoin(groups, eq(userGroupPermissions.groupId, groups.id))
     .where(and(eq(userGroupPermissions.userId, profile.userId), eq(userGroupPermissions.isActive, true), eq(groups.isActive, true)));
 
-  return { auth: { ...profile, isWorkshopAdmin: profile.isAdmin || profile.isWsManager, permissions }, reason: null };
+  return { auth: { ...profile, isWorkshopAdmin: profile.isAdmin || profile.isWsManager, permissions, sessionMsLeft: Math.max(0, (payload.exp ?? 0) * 1000 - Date.now()) }, reason: null };
 }
 
 export async function getAuthContext(): Promise<AuthContext | null> {

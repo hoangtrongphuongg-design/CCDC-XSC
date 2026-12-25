@@ -23,7 +23,7 @@ Next.js 15 App Router + React 19 + TypeScript. Một Postgres (Neon) qua **Drizz
 
 ### Xác thực & phân quyền (`src/lib/auth/`)
 
-- Không dùng NextAuth. Tự làm: đăng nhập bằng `employeeCode` + mật khẩu (`bcryptjs`, cost 12) → JWT ký HS256 bằng `AUTH_SECRET` (`jose`), lưu cookie `ccdc_xsc_session_v2` (httpOnly; **8 giờ** kể từ lúc đăng nhập — `SESSION_TTL_SECONDS` trong `lib/constants.ts`; JWT và cookie cùng hạn, `getAuthResult()` từ chối token quá 8 giờ kể cả token cũ cấp dài hơn). Đã bỏ "Ghi nhớ đăng nhập 30 ngày" (chủ dự án, 2026-12-24).
+- Không dùng NextAuth. Tự làm: đăng nhập bằng `employeeCode` + mật khẩu (`bcryptjs`, cost 12) → JWT ký HS256 bằng `AUTH_SECRET` (`jose`), lưu cookie `ccdc_xsc_session_v2` (httpOnly; **máy tính 12 giờ** từ lúc đăng nhập rồi tự ra, **điện thoại luôn giữ** (400 ngày) (chủ dự án, 2026-12-25) — `lib/session-device.ts`; JWT và cookie cùng hạn, `getAuthResult()` vẫn từ chối khi lệch sessionVersion). Đã bỏ "Ghi nhớ đăng nhập 30 ngày" (chủ dự án, 2026-12-24).
 - `getAuthResult()` (`session.ts`) verify JWT **và** đối chiếu `sessionVersion` trong token với DB. Mọi thao tác thay quyền/khóa tài khoản/đổi mật khẩu đều `sessionVersion + 1` để vô hiệu hóa mọi phiên cũ.
 - **Không có `middleware.ts`.** Bảo vệ route qua `src/app/(app)/layout.tsx` gọi `requireUser()` (`export const dynamic = "force-dynamic"`). Trang trong nhóm `(app)` được bảo vệ nhờ layout này; trang cần quyền cao hơn phải tự gọi `requireAdmin()` / `requireWsManager()` trong thân trang (vd `groups/page.tsx`, `users/page.tsx`).
 - Guards (`guards.ts`): `requireUser` → `requireWsManager` (Quản lý Xưởng hoặc Admin) → `requireAdmin` (Admin hệ thống). `hasGroupPermission(auth, groupId, "viewer"|"operator"|"manager")` / `requireGroupPermission(...)` cho quyền theo nhóm.

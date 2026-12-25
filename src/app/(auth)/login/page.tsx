@@ -12,6 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuthFrame subtitle="Hệ thống quản lý dụng cụ xưởng" tab="login">
+      {params["het-phien"] ? <p className="login-ended" role="status">Phiên đăng nhập đã hết. Trên máy tính, mỗi lần đăng nhập dùng được 12 giờ, mời bạn đăng nhập lại.</p> : null}
       {params.status === "pending" ? <p className="notice warning">Tài khoản đang chờ quản trị viên duyệt.</p> : null}
       {params.status === "blocked" || params.status === "rejected" ? <p className="notice danger">Tài khoản đã bị khóa hoặc từ chối.</p> : null}
       {params.passwordChanged ? <p className="notice success">Đã đổi mật khẩu. Vui lòng đăng nhập lại.</p> : null}
@@ -20,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {params.reason === "session_version_mismatch" ? <p className="notice warning">Phiên đã bị vô hiệu do phiên bản quyền/tài khoản thay đổi (AUTH-C03).</p> : null}
       {params.reason === "user_not_found" || params.reason === "missing_subject" ? <p className="notice warning">Phiên đăng nhập không còn khớp tài khoản (AUTH-C04).</p> : null}
       <LoginForm />
-      <p className="lg-note">Phiên đăng nhập được bảo vệ trong 8 giờ.</p>
+      <p className="lg-note">Điện thoại luôn giữ đăng nhập. Máy tính tự đăng xuất sau 12 giờ.</p>
       <a href="https://nmbp.company" className="login-home"><Home size={18} aria-hidden="true" />Về trang chủ</a>
     </AuthFrame>
   );
