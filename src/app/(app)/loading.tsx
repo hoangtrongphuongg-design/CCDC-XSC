@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="loading-page" role="status" aria-label="Đang tải dữ liệu">
+    <div data-dang-tai className="loading-page" role="status" aria-label="Đang tải dữ liệu">
       <div className="skeleton skeleton-eyebrow" />
       <div className="skeleton skeleton-title" />
       <div className="skeleton skeleton-subtitle" />

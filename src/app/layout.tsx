@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import "./ui-current.css";
+import { OpeningScreen } from "@/components/opening-screen";
 import { APP_NAME } from "@/lib/constants";
 
 /** Phông thiết kế cho tiếng Việt: dấu thanh rõ, dễ đọc ở cỡ nhỏ trên điện thoại. */
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi" className={fontSans.variable}><body>{children}</body></html>;
+  return <html lang="vi" className={fontSans.variable}><body><OpeningScreen name="Quản lý CCDC – XSC" />{children}</body></html>;
 }
